@@ -20,7 +20,7 @@ the room's name. **Never post an invite:** it contains the host's IP addresses.
    cargo test --workspace
    ```
 
-   The tests of the hardware encoder and of sound capture need a real graphics card and sound
+   The tests of the video encoders and of sound capture need a real graphics card and sound
    device. CI skips them.
 3. Build the app:
 

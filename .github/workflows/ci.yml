@@ -39,8 +39,8 @@ jobs:
           npm ci
           npm run build
 
-      # The runner has no video encoder and no sound card: those tests need a real computer.
+      # The runner has no D3D11 video support and no sound card: those four tests need a real computer.
       - name: Tests
-        run: cargo test --workspace --locked -- --skip hardware_round_trip --skip own_process_is_captured --skip system_capture
+        run: cargo test --workspace --locked --no-fail-fast -- --skip round_trip_has_no_frame_delay --skip own_process_is_captured --skip system_capture
         env:
           RUSTFLAGS: -D warnings
