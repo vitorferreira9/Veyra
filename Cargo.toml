@@ -22,7 +22,7 @@ veyra-transport = { path = "crates/transport" }
 anyhow = "1"
 base64 = "0.22"
 clap = { version = "4", features = ["derive"] }
-if-addrs = "0.15"
+if-addrs = "0.16"
 iroh = { version = "1.7", default-features = false, features = ["tls-ring"] }
 iroh-mdns-address-lookup = "0.6"
 miniz_oxide = "0.8"
