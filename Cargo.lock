@@ -6354,7 +6354,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "veyra-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "thiserror 2.0.21",
  "tokio",
@@ -6369,7 +6369,7 @@ dependencies = [
 
 [[package]]
 name = "veyra-audio"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -6383,7 +6383,7 @@ dependencies = [
 
 [[package]]
 name = "veyra-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "miniz_oxide 0.8.9",
@@ -6394,7 +6394,7 @@ dependencies = [
 
 [[package]]
 name = "veyra-desktop"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "n0-future",
@@ -6422,7 +6422,7 @@ dependencies = [
 
 [[package]]
 name = "veyra-p2p"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "iroh",
  "iroh-mdns-address-lookup",
@@ -6442,7 +6442,7 @@ dependencies = [
 
 [[package]]
 name = "veyra-platform"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "windows",
@@ -6450,7 +6450,7 @@ dependencies = [
 
 [[package]]
 name = "veyra-poc"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -6472,7 +6472,7 @@ dependencies = [
 
 [[package]]
 name = "veyra-session"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -6486,7 +6486,7 @@ dependencies = [
 
 [[package]]
 name = "veyra-storage"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "rusqlite",
  "thiserror 2.0.21",
@@ -6495,7 +6495,7 @@ dependencies = [
 
 [[package]]
 name = "veyra-transport"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "if-addrs",
  "rand 0.9.5",
@@ -6511,7 +6511,7 @@ dependencies = [
 
 [[package]]
 name = "veyra-video"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "thiserror 2.0.21",
  "tracing",

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/vitorferreira9/Veyra/compare/v0.1.0...v0.2.0) (2026-12-23)
+
+
+### Features
+
+* choose which programs are heard when sharing a screen ([be241ae](https://github.com/vitorferreira9/Veyra/commit/be241ae8bda9a81b3c367fec0f23a2040eb13ec7))
+* update automatically from GitHub releases ([be241ae](https://github.com/vitorferreira9/Veyra/commit/be241ae8bda9a81b3c367fec0f23a2040eb13ec7))
+
 ## [0.1.0](https://github.com/vitorferreira9/Veyra/releases/tag/v0.1.0) (2026-12-22)
 
 First public version.
