@@ -15,6 +15,10 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 base64.workspace = true
 n0-future.workspace = true
+reqwest.workspace = true
+ring.workspace = true
+rustls.workspace = true
+semver.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tauri = { version = "2", features = [] }
@@ -23,6 +27,7 @@ tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 veyra-app.workspace = true
+veyra-audio.workspace = true
 veyra-core.workspace = true
 veyra-p2p.workspace = true
 veyra-session.workspace = true

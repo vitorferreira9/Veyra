@@ -2,10 +2,11 @@ import { Copy, LogOut, RefreshCw, SlidersHorizontal, UserMinus, Volume2, VolumeX
 import { useState } from "react";
 import type { Dispatch } from "react";
 import { api } from "../api";
-import type { Quality, Reachability, Rules, SourceItem } from "../api";
+import type { Quality, Reachability, Rules, SoundChoice, SourceItem } from "../api";
 import { RulesForm } from "../components/RulesForm";
 import { Button, Check, IconButton, Page } from "../components/ui";
 import type { Action, HostRoom, Person, Request } from "../room";
+import { SoundPrograms } from "./SoundPrograms";
 import { SourcePicker } from "./SourcePicker";
 
 const reachabilityText: Record<Reachability, readonly [string, string]> = {
@@ -22,10 +23,22 @@ function describeRules({ password, approval, capacity, visible }: Rules): string
   return `${entry}, ${limit}${visible ? "" : ", fora da lista da rede"}.`;
 }
 
+const list = new Intl.ListFormat("pt-BR");
+
+function describeSound({ limited, programs }: SoundChoice): string {
+  if (!limited) return "todo o som do computador, inclusive chamadas";
+  if (programs.length === 0) return "nada: nenhum programa foi marcado";
+  const names = programs.slice(0, 3).map((p) => p.name);
+  const more = programs.length - names.length;
+  return `só ${list.format(more > 0 ? [...names, `mais ${more}`] : names)}`;
+}
+
 export function Host({
   room,
   quality,
   onQuality,
+  soundChoice,
+  onSoundChoice,
   dispatch,
   leave,
   inform,
@@ -34,6 +47,8 @@ export function Host({
   room: HostRoom;
   quality: Quality;
   onQuality: (quality: Quality) => void;
+  soundChoice: SoundChoice;
+  onSoundChoice: (choice: SoundChoice) => void;
   dispatch: Dispatch<Action>;
   leave: () => void;
   inform: (text: string) => void;
@@ -41,6 +56,7 @@ export function Host({
 }) {
   const [choosing, setChoosing] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [choosingSound, setChoosingSound] = useState(false);
   const [status, tone] = reachabilityText[room.reachability];
 
   const copy = (invite: string, done: string) =>
@@ -59,6 +75,17 @@ export function Host({
   const stop = () => {
     api.stopSharing().then(() => dispatch({ type: "shared", source: null }), fail);
   };
+
+  if (choosingSound) {
+    return (
+      <SoundPrograms
+        choice={soundChoice}
+        onChoice={onSoundChoice}
+        close={() => setChoosingSound(false)}
+        fail={fail}
+      />
+    );
+  }
 
   if (editing) {
     return (
@@ -97,6 +124,8 @@ export function Host({
             audience={room.people.length}
             sound={quality.sound}
             soundFailed={room.soundFailed}
+            heard={describeSound(soundChoice)}
+            chooseSound={() => setChoosingSound(true)}
             onSound={(sound) => {
               api.setSound(sound).then(() => onQuality({ ...quality, sound }), fail);
             }}
@@ -109,6 +138,8 @@ export function Host({
             onQuality={onQuality}
             choose={share}
             cancel={room.sharing ? () => setChoosing(false) : undefined}
+            heard={describeSound(soundChoice)}
+            chooseSound={() => setChoosingSound(true)}
             fail={fail}
           />
         )}
@@ -193,6 +224,8 @@ function Sharing({
   audience,
   sound,
   soundFailed,
+  heard,
+  chooseSound,
   onSound,
   change,
   stop,
@@ -201,12 +234,14 @@ function Sharing({
   audience: number;
   sound: boolean;
   soundFailed: boolean;
+  heard: string;
+  chooseSound: () => void;
   onSound: (sound: boolean) => void;
   change: () => void;
   stop: () => void;
 }) {
   const watching = audience === 1 ? "1 pessoa assistindo" : `${audience} pessoas assistindo`;
-  const heard = source.kind === "monitor" ? "todo o som do computador, inclusive chamadas" : "só o som deste programa";
+  const screen = source.kind === "monitor";
   return (
     <section className="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 p-8">
       {source.thumbnail && (
@@ -224,7 +259,7 @@ function Sharing({
             ? "Sem som"
             : soundFailed
               ? "O Windows não permitiu capturar o som. O vídeo continua."
-              : `Quem assiste ouve ${heard}`}
+              : `Quem assiste ouve ${screen ? heard : "só o som deste programa"}`}
         </p>
       </div>
       <div className="flex flex-wrap justify-center gap-2">
@@ -232,6 +267,11 @@ function Sharing({
           {sound ? <Volume2 /> : <VolumeX />}
           {sound ? "Desligar o som" : "Ligar o som"}
         </Button>
+        {sound && screen && (
+          <Button onClick={chooseSound}>
+            <SlidersHorizontal /> Escolher programas
+          </Button>
+        )}
         <Button onClick={change}>Trocar tela</Button>
         <Button tone="danger" onClick={stop}>
           Parar de compartilhar

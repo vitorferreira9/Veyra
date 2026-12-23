@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
 
 use serde::Serialize;
-use veyra_audio::{AudioError, Capture, ENCODER_DELAY, Encoder, Scope};
+use veyra_audio::{AudioError, ENCODER_DELAY, Encoder, Recorder, Scope};
 use veyra_core::SoundPacket;
 use veyra_platform::{Signal, Waiter, boost_current_thread};
 use veyra_transport::Link;
@@ -35,6 +35,7 @@ struct Shared {
 
 /// Captura enquanto existir.
 pub struct Sound {
+    pub scope: Scope,
     shared: Arc<Shared>,
     thread: Option<JoinHandle<()>>,
 }
@@ -48,17 +49,18 @@ impl Sound {
             signal: Signal::new().map_err(platform)?,
         });
         let waiter = Waiter::new().map_err(platform)?;
+        let thread_scope = scope.clone();
         let thread_shared = Arc::clone(&shared);
         let thread = std::thread::Builder::new()
             .name("veyra-sound".into())
             .spawn(move || {
-                if let Err(error) = run(scope, &thread_shared, &waiter) {
+                if let Err(error) = run(&thread_scope, &thread_shared, &waiter) {
                     tracing::warn!(%error, "o som não pôde ser capturado");
                     thread_shared.failed.store(true, Ordering::Release);
                 }
             })
             .map_err(platform)?;
-        Ok(Self { shared, thread: Some(thread) })
+        Ok(Self { scope, shared, thread: Some(thread) })
     }
 
     pub fn set_listeners(&self, listeners: Vec<Link>) {
@@ -80,15 +82,15 @@ impl Drop for Sound {
     }
 }
 
-fn run(scope: Scope, shared: &Shared, waiter: &Waiter) -> Result<()> {
+fn run(scope: &Scope, shared: &Shared, waiter: &Waiter) -> Result<()> {
     boost_current_thread();
     let mut encoder = Encoder::new()?;
-    let mut capture = Capture::open(scope, &shared.signal)?;
+    let mut recorder = Recorder::open(scope, &shared.signal)?;
     let mut silent = 0;
     while !shared.stop.load(Ordering::Acquire) {
-        waiter.wait(&[&shared.signal], None).map_err(platform)?;
+        waiter.wait(&[&shared.signal], recorder.deadline()).map_err(platform)?;
         let mut failure: Option<AudioError> = None;
-        capture.read(|block, captured_at| {
+        recorder.read(|block, captured_at| {
             silent = if block.iter().all(|s| s.abs() < SILENCE) { silent + 1 } else { 0 };
             if silent > SILENT_TAIL {
                 return;

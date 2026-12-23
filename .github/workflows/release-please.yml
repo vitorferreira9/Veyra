@@ -4,7 +4,7 @@ name: Release Please
 # up to date with the next version and changelog, read from Conventional Commits
 # (feat: bumps the minor version, fix: the patch). Merging that pull request tags the
 # release, and the release workflow then builds and attaches the installer. Installed
-# copies of Veyra do not update themselves yet: people download it.
+# copies of Veyra find that installer and update themselves.
 on:
   push:
     branches: [main]

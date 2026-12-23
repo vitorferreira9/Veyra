@@ -17,12 +17,34 @@ export interface Neighbor {
   name: string;
 }
 
+export interface Program {
+  id: string;
+  name: string;
+}
+
+/** O que se ouve ao compartilhar uma tela inteira. */
+export interface SoundChoice {
+  /** Só `programs`. Falso: o computador todo. */
+  limited: boolean;
+  programs: Program[];
+}
+
+export type Update =
+  | { type: "idle" | "unavailable" | "checking" | "current" }
+  | { type: "downloading"; version: string; percent: number }
+  | { type: "ready"; version: string }
+  | { type: "failed"; error: string };
+
 export interface Startup {
   name: string;
   quality: Quality;
   /** De 0 a 1. */
   volume: number;
   neighbors: Neighbor[];
+  soundChoice: SoundChoice;
+  version: string;
+  update: Update;
+  autoUpdate: boolean;
 }
 
 /** Regras da sala, escolhidas pelo anfitrião. */
@@ -113,6 +135,11 @@ export const api = {
   listSources: () => invoke<SourceItem[]>("list_sources"),
   share: (source: number, quality: Quality) => invoke<void>("share", { source, quality }),
   setSound: (enabled: boolean) => invoke<void>("set_sound", { enabled }),
+  listPrograms: () => invoke<(Program & { playing: boolean })[]>("list_programs"),
+  setSoundChoice: (choice: SoundChoice) => invoke<void>("set_sound_choice", { choice }),
+  checkUpdate: () => invoke<void>("check_update"),
+  setAutoUpdate: (enabled: boolean) => invoke<void>("set_auto_update", { enabled }),
+  installUpdate: () => invoke<void>("install_update"),
   setVolume: (volume: number) => invoke<void>("set_volume", { volume }),
   stopSharing: () => invoke<void>("stop_sharing"),
   answerRequest: (id: number, accept: boolean, remember: boolean) =>

@@ -17,9 +17,10 @@ use veyra_transport::PeerConfig;
 use veyra_video::{Bounds, Placement, Source, thumbnail};
 
 use crate::error::{Error, Result};
-use crate::profile::Quality;
+use crate::profile::{Quality, SoundChoice};
 use crate::session::{Hosting, Session, Watching};
 use crate::state::{Desktop, NO_ROOM, Neighbor};
+use crate::updater::{Update, updater};
 
 const INVITE_LIFETIME: Duration = Duration::from_secs(24 * 60 * 60);
 const THUMBNAIL: (u32, u32) = (320, 180);
@@ -32,15 +33,26 @@ pub struct Startup {
     quality: Quality,
     volume: f32,
     neighbors: Vec<Neighbor>,
+    #[serde(rename = "soundChoice")]
+    sound_choice: SoundChoice,
+    version: String,
+    update: Update,
+    #[serde(rename = "autoUpdate")]
+    auto_update: bool,
 }
 
 #[tauri::command]
-pub fn startup(app: App) -> Result<Startup> {
+pub fn startup(app: App, handle: AppHandle) -> Result<Startup> {
+    let updater = updater(&handle);
     Ok(Startup {
         name: app.profile.name()?,
         quality: app.profile.quality()?,
         volume: app.volume.get(),
         neighbors: app.neighbors(),
+        sound_choice: app.profile.sound_choice()?,
+        version: handle.package_info().version.to_string(),
+        update: updater.state(),
+        auto_update: updater.automatic()?,
     })
 }
 
@@ -194,7 +206,9 @@ pub async fn list_sources(app: App<'_>) -> Result<Vec<SourceItem>> {
 pub async fn share(app: App<'_>, source: usize, quality: Quality) -> Result<()> {
     let source = app.source(source).ok_or("Esta tela ou janela não está mais disponível.")?;
     app.profile.set_quality(quality)?;
+    let programs = app.profile.sound_choice()?.programs();
     app.hosting(|hosting| {
+        hosting.room.set_programs(programs);
         hosting.room.set_sound(quality.sound);
         hosting.room.share(source, quality.sender());
     })
@@ -208,6 +222,54 @@ pub async fn set_sound(app: App<'_>, enabled: bool) -> Result<()> {
     let mut quality = app.profile.quality()?;
     quality.sound = enabled;
     app.profile.set_quality(quality)
+}
+
+#[derive(Serialize)]
+pub struct ProgramItem {
+    id: String,
+    name: String,
+    playing: bool,
+}
+
+/// Programas no mixer de volume do Windows.
+#[tauri::command]
+pub async fn list_programs() -> Result<Vec<ProgramItem>> {
+    let programs = tokio::task::spawn_blocking(veyra_audio::programs).await.map_err(|e| e.to_string())??;
+    let item = |p: veyra_audio::Program| ProgramItem { id: p.id, name: p.name, playing: p.playing };
+    Ok(programs.into_iter().map(item).collect())
+}
+
+/// Guarda quais programas são ouvidos com uma tela compartilhada. Vale já na sala aberta.
+#[tauri::command]
+pub async fn set_sound_choice(app: App<'_>, choice: SoundChoice) -> Result<()> {
+    app.profile.set_sound_choice(&choice)?;
+    if let Some(Session::Hosting(hosting)) = &*app.session.lock().await {
+        hosting.room.set_programs(choice.programs());
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn check_update(handle: AppHandle) -> Result<()> {
+    updater(&handle).check(true).await;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn set_auto_update(handle: AppHandle, enabled: bool) -> Result<()> {
+    updater(&handle).set_automatic(enabled)
+}
+
+/// Fecha o programa, instala e abre de novo.
+#[tauri::command]
+pub async fn install_update(app: App<'_>, handle: AppHandle) -> Result<()> {
+    if app.session.lock().await.is_some() {
+        return Err("Saia da sala antes de atualizar.".into());
+    }
+    updater(&handle).install(true)?;
+    app.shut_down().await;
+    handle.exit(0);
+    Ok(())
 }
 
 #[tauri::command]

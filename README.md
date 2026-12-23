@@ -60,6 +60,8 @@ There is no sign-up, no media server and no relay, and Veyra never touches your 
 **Sound**
 - Share a window and people hear only that program. Share a monitor and they hear
   everything the computer plays, except Veyra itself.
+- With a monitor, you can also choose which programs are heard: Veyra lists the ones in the
+  Windows volume mixer, such as your browser, Discord or WhatsApp.
 - Turn it off before or during the broadcast. Everyone sets their own volume.
 
 **Rooms your way**
@@ -89,6 +91,11 @@ before you choose **More info** and **Run anyway**:
 ```powershell
 Get-FileHash .\Veyra-<version>-x64-setup.exe
 ```
+
+From then on Veyra updates itself: it downloads new releases from this page, checks their
+SHA-256 and installs them when you close the app, or right away if you ask. It never does so
+while you are in a room, and you can turn it off in the settings. Version 0.1.0 does not have
+this yet and needs one last manual download.
 
 Sound needs Windows 10 version 2004 or newer. Your identity and preferences live in
 `%LOCALAPPDATA%\Veyra`; deleting that folder creates a new identity.
@@ -134,7 +141,8 @@ Veyra, is what limits how many people fit.
 - **Peer-to-peer shows IP addresses.** People in the room can see each other's, and so can the
   DHT computers that are asked. An invite contains the host's: send it only to who will watch.
 - No microphone or chat yet.
-- No automatic updates yet: download new versions from the releases page.
+- Programs opened by another one count as part of it. Choosing a game launcher, for example,
+  also lets people hear the games it opened.
 - Not tested on Windows 10, on NVIDIA or Intel graphics, above 1080p, or in long sessions.
 - No external security audit. See the [security notes](docs/SECURITY.md).
 

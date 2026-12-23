@@ -33,6 +33,11 @@
 
 - Janela: só o programa dono dela e os processos que ele abriu. Todas as janelas e abas de um mesmo navegador contam como um programa.
 - Tela: tudo o que o computador toca, menos o próprio Veyra. Sem essa exclusão haveria eco.
+- Tela com programas escolhidos: uma captura por programa, somadas em `crates/core/src/mix.rs`.
+  - A lista vem das sessões do mixer de volume, em todas as saídas de som. Os programas são reconhecidos pelo nome do executável, então continuam valendo ao reabrir. Um navegador embutido (WebView2) conta como o programa que o abriu.
+  - Cada som entra na posição do instante em que foi capturado. Tremores de até 5 ms não movem a posição, para não estalar. Um programa atrasado mais de 30 ms não segura os outros.
+  - A captura inclui os processos que o programa abriu. Programa aberto por outro que também foi escolhido é capturado uma vez só.
+  - Um programa que começa a tocar leva até cerca de 1 s para ser ouvido pela primeira vez.
 - O Windows copia o som antes do volume da placa, então funciona com o computador mudo.
 - Se a captura falhar, o vídeo continua e o anfitrião é avisado.
 

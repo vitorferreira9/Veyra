@@ -65,6 +65,11 @@ impl HostedRoom {
         self.broadcast.set_sound(enabled);
     }
 
+    /// Com um monitor compartilhado, quais programas do mixer são ouvidos. `None`: todos.
+    pub fn set_programs(&self, programs: Option<Vec<String>>) {
+        self.broadcast.set_programs(programs);
+    }
+
     pub fn stop_sharing(&self) {
         self.broadcast.stop_sharing();
     }

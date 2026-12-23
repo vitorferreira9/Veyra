@@ -17,12 +17,15 @@ const JUMP: Ticks = 3 * PACKET_TICKS;
 /// Um instante de captura mais distante que isto do presente não é confiável.
 const PLAUSIBLE: Ticks = veyra_core::TICKS_PER_SECOND;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Scope {
     /// Tudo o que o computador toca, menos este programa. Sem isso haveria eco.
     System,
     /// Um programa e os processos que ele abriu.
     Process(u32),
+    /// Só os programas do mixer com estes nomes, os que abrirem depois inclusive.
+    /// Veja [`crate::Recorder`].
+    Programs(Vec<String>),
 }
 
 pub struct Capture {
@@ -34,13 +37,14 @@ pub struct Capture {
 
 impl Capture {
     /// `signal` dispara quando há som para ler. Use e solte na mesma thread.
-    pub fn open(scope: Scope, signal: &Signal) -> Result<Self> {
+    pub(crate) fn open(scope: &Scope, signal: &Signal) -> Result<Self> {
         let com = Com::enter()?;
         let (process, mode) = match scope {
             Scope::System => {
                 (std::process::id(), PROCESS_LOOPBACK_MODE_EXCLUDE_TARGET_PROCESS_TREE)
             }
-            Scope::Process(id) => (id, PROCESS_LOOPBACK_MODE_INCLUDE_TARGET_PROCESS_TREE),
+            Scope::Process(id) => (*id, PROCESS_LOOPBACK_MODE_INCLUDE_TARGET_PROCESS_TREE),
+            Scope::Programs(_) => unreachable!("cada programa tem a própria captura"),
         };
         let params = AUDIOCLIENT_ACTIVATION_PARAMS {
             ActivationType: AUDIOCLIENT_ACTIVATION_TYPE_PROCESS_LOOPBACK,

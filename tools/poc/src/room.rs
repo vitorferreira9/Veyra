@@ -96,6 +96,9 @@ pub struct RoomArgs {
     /// Quem souber a senha entra sem aprovação
     #[arg(long, requires = "password")]
     no_approval: bool,
+    /// Com um monitor, só o som destes programas, como `chrome.exe,discord.exe`. Veja `probe`
+    #[arg(long, value_delimiter = ',')]
+    programs: Option<Vec<String>>,
     /// Só para testes automáticos: aceita qualquer pedido sem perguntar
     #[arg(long)]
     test_accept_all: bool,
@@ -162,6 +165,7 @@ pub async fn host(args: RoomArgs) -> Result<()> {
     let mut log = ReportLog::open(args.common.report)?;
     let (sender, mut events) = mpsc::channel(64);
     let room = HostedRoom::open(Arc::clone(&node), config, peer, Arc::clone(&profile.store), sender).await?;
+    room.set_programs(args.programs);
     room.set_sound(sound);
     room.share(source, quality);
     println!("Dispositivo: {} ({})", profile.name, node.id().fmt_short());

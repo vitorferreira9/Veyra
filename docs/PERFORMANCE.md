@@ -52,6 +52,7 @@ No caminho da internet, o encontro usou a DHT real, mas os pacotes de vídeo nã
 | 8 Mbps | 85 ms | 0 |
 | Queda total de 3 s | Volta a 82 ms em cerca de 2 s | Mudo durante a queda |
 | Aplicativo final | 86 a 88 ms | 0 |
+| Um programa escolhido no mixer | 90 a 96 ms | 0 |
 
 O som fica de 65 a 110 ms atrás da imagem. A [ITU-R BT.1359](https://www.itu.int/rec/R-REC-BT.1359) dá 125 ms como o ponto em que o atraso do som começa a ser notado.
 

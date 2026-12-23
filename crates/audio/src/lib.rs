@@ -6,11 +6,15 @@ mod device;
 mod opus;
 mod output;
 mod player;
+mod programs;
+mod recorder;
 
 pub use capture::{Capture, Scope};
 pub use opus::{BITRATE, Decoder, ENCODER_DELAY, Encoder};
 pub use output::Output;
 pub use player::{Player, PlayerInput, PlayerStats, Volume};
+pub use programs::{Program, programs};
+pub use recorder::Recorder;
 
 #[derive(Debug, thiserror::Error)]
 pub enum AudioError {

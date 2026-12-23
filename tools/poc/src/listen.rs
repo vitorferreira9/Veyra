@@ -8,7 +8,7 @@ use std::ops::Range;
 
 use anyhow::Result;
 use clap::Args;
-use veyra_audio::{Capture, Scope};
+use veyra_audio::{Recorder, Scope};
 use veyra_core::playout::{CHANNELS, PACKET_TICKS, to_ticks};
 use veyra_core::{TICKS_PER_MS, TICKS_PER_SECOND, Ticks};
 use veyra_platform::{Signal, Waiter, boost_current_thread, now_ticks};
@@ -63,9 +63,9 @@ impl Track {
     }
 }
 
-fn open(process: u32, signal: &Signal) -> Result<Vec<(Capture, Track)>> {
+fn open(process: u32, signal: &Signal) -> Result<Vec<(Recorder, Track)>> {
     (0..CAPTURES)
-        .map(|_| Ok((Capture::open(Scope::Process(process), signal)?, Track::default())))
+        .map(|_| Ok((Recorder::open(&Scope::Process(process), signal)?, Track::default())))
         .collect()
 }
 
@@ -82,7 +82,7 @@ pub fn run(args: &ListenArgs) -> Result<()> {
         }
     }
     let average = |onsets: Vec<Ticks>| onsets.iter().sum::<Ticks>() / onsets.len().max(1) as Ticks;
-    let near = |tracks: &[(Capture, Track)], start: Ticks, range: Range<Ticks>| {
+    let near = |tracks: &[(Recorder, Track)], start: Ticks, range: Range<Ticks>| {
         let found = tracks.iter().filter_map(|(_, t)| {
             t.onsets.iter().copied().find(|onset| range.contains(&(onset - start)))
         });

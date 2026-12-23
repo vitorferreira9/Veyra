@@ -76,6 +76,10 @@ On every push to `main`,
 tag and the release, then calls [`release.yml`](.github/workflows/release.yml), which builds
 the installer and attaches it with its SHA-256 checksum.
 
+Installed copies update themselves from the latest release, so publishing one reaches everybody.
+They look for `Veyra-<version>-x64-setup.exe`: keep that name. Drafts and pre-releases are
+ignored.
+
 The version is kept in `Cargo.toml` (`workspace.package.version`). A tag can still be pushed by
 hand if it matches that version and `CHANGELOG.md` has its section.
 

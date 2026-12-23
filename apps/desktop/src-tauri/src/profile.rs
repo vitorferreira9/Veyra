@@ -17,12 +17,36 @@ pub const DATA_VARIABLE: &str = "VEYRA_DATA";
 
 const NAME: &str = "name";
 const QUALITY: &str = "quality";
+const PROGRAMS: &str = "sound_programs";
 const VOLUME: &str = "volume";
 const DHT_NODES: &str = "dht_nodes";
 
 pub struct Profile {
     pub identity: Identity,
     pub store: Arc<Store>,
+    pub folder: PathBuf,
+}
+
+/// O que se ouve ao compartilhar uma tela inteira.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SoundChoice {
+    /// Só os programas abaixo. `false`: o computador todo.
+    limited: bool,
+    /// Guardados mesmo com `limited` desligado, para a escolha não se perder.
+    programs: Vec<ChosenProgram>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChosenProgram {
+    id: String,
+    /// Para mostrar o programa enquanto ele está fechado.
+    name: String,
+}
+
+impl SoundChoice {
+    pub fn programs(self) -> Option<Vec<String>> {
+        self.limited.then(|| self.programs.into_iter().map(|p| p.id).collect())
+    }
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -75,6 +99,7 @@ impl Profile {
         Ok(Self {
             identity: Identity::load_or_create(&folder.join("identity.key"))?,
             store: Arc::new(Store::open(&folder.join("veyra.db"))?),
+            folder,
         })
     }
 
@@ -99,6 +124,16 @@ impl Profile {
     pub fn set_quality(&self, quality: Quality) -> Result<()> {
         let text = serde_json::to_string(&quality).map_err(|e| e.to_string())?;
         Ok(self.store.set_setting(QUALITY, &text)?)
+    }
+
+    pub fn sound_choice(&self) -> Result<SoundChoice> {
+        let saved = self.store.setting(PROGRAMS)?;
+        Ok(saved.and_then(|text| serde_json::from_str(&text).ok()).unwrap_or_default())
+    }
+
+    pub fn set_sound_choice(&self, choice: &SoundChoice) -> Result<()> {
+        let text = serde_json::to_string(choice).map_err(|e| e.to_string())?;
+        Ok(self.store.set_setting(PROGRAMS, &text)?)
     }
 
     /// De 0 a 1.

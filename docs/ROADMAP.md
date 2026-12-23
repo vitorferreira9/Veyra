@@ -53,11 +53,12 @@ Decisões em [DECISIONS](DECISIONS.md).
 - [ ] Lembrar a qualidade ajustada por participante; hoje a escolha vale para a sala
 - [ ] Teste em Windows 10 e em telas com escala diferente de 100%
 
-O fluxo completo rodou com duas cópias do aplicativo instalado: criar, entrar, aceitar, compartilhar, parar, voltar, tela cheia e fechar. Também passaram convite inválido, convite trocado, recusa, remoção, janela compartilhada fechada e anfitrião encerrado à força. Senha errada e certa, sala cheia, troca de regras com gente dentro e volta de quem foi removido também passaram. A suíte tem 76 testes.
+O fluxo completo rodou com duas cópias do aplicativo instalado: criar, entrar, aceitar, compartilhar, parar, voltar, tela cheia e fechar. Também passaram convite inválido, convite trocado, recusa, remoção, janela compartilhada fechada e anfitrião encerrado à força. Senha errada e certa, sala cheia, troca de regras com gente dentro e volta de quem foi removido também passaram. A suíte tem 85 testes.
 
 ## Fase 5: recursos
 
 - [x] Som do computador ou só do programa compartilhado, com volume para quem assiste (testado em um computador)
+- [x] Escolha dos programas do mixer que são ouvidos ao compartilhar uma tela (testado em um computador)
 - [ ] Som em Windows 10, fones Bluetooth e troca de dispositivo no meio da sessão
 - [ ] Som de aplicativos da Microsoft Store (implementado, não testado)
 - [ ] Microfone
@@ -69,4 +70,5 @@ Início em banda baixa, engasgos no limite da rede, NVIDIA e Intel, 1440p e 4K, 
 
 ## Fase 7: distribuição
 
-Assinatura do instalador e atualização automática.
+- [x] Atualização automática pelas releases do GitHub (testada da 0.0.9 de teste para a 0.1.0 publicada)
+- [ ] Assinatura do instalador

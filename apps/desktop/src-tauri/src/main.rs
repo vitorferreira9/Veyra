@@ -6,6 +6,7 @@ mod error;
 mod profile;
 mod session;
 mod state;
+mod updater;
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -18,6 +19,7 @@ use veyra_video::{MediaRuntime, Stage, StageEvent};
 use error::Result;
 use profile::{DATA_VARIABLE, Profile};
 use state::Desktop;
+use updater::{Updater, updater};
 
 /// Avisar os participantes leva milissegundos. Uma rede morta não pode prender a saída.
 const SHUTDOWN_LIMIT: Duration = Duration::from_secs(3);
@@ -48,6 +50,7 @@ fn main() {
                 tauri::async_runtime::spawn(async move {
                     let desktop = Arc::clone(&app.state::<Arc<Desktop>>());
                     let _ = tokio::time::timeout(SHUTDOWN_LIMIT, desktop.shut_down()).await;
+                    updater(&app).install_on_exit();
                     app.exit(0);
                 });
             }
@@ -62,7 +65,12 @@ fn main() {
             commands::list_sources,
             commands::share,
             commands::set_sound,
+            commands::list_programs,
+            commands::set_sound_choice,
             commands::set_volume,
+            commands::check_update,
+            commands::set_auto_update,
+            commands::install_update,
             commands::stop_sharing,
             commands::answer_request,
             commands::remove_participant,
@@ -107,6 +115,10 @@ fn start(app: &AppHandle) -> Result<()> {
     let internet = profile.internet()?;
     let volume = Volume::new(profile.volume()?);
     let node = tauri::async_runtime::block_on(Node::start(&profile.identity, true, Some(internet)))?;
+    let (store, updates) = (Arc::clone(&profile.store), profile.folder.join("updates"));
+    let updater = Arc::new(Updater::new(app.clone(), store, updates));
+    app.manage(Arc::clone(&updater));
+    tauri::async_runtime::spawn(async move { updater.follow().await });
     let desktop = Arc::new(Desktop::new(profile, node, stage, volume));
     app.manage(Arc::clone(&desktop));
     let handle = app.clone();

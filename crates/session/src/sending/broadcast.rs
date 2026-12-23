@@ -36,10 +36,24 @@ struct Wanted {
     revision: u64,
 }
 
+#[derive(Default)]
+struct WantedSound {
+    enabled: bool,
+    /// Com um monitor, só estes programas. `None`: o computador todo.
+    programs: Option<Vec<String>>,
+}
+
+impl WantedSound {
+    fn scope(&self, source: &Source) -> Option<Scope> {
+        let screen = || self.programs.clone().map_or(Scope::System, Scope::Programs);
+        self.enabled.then(|| source.process().map_or_else(screen, Scope::Process))
+    }
+}
+
 struct Shared {
     joining: Mutex<Vec<Member>>,
     wanted: Mutex<Wanted>,
-    sound: AtomicBool,
+    sound: Mutex<WantedSound>,
     quit: AtomicBool,
     wake: Signal,
 }
@@ -71,7 +85,7 @@ impl Broadcast {
         let shared = Arc::new(Shared {
             joining: Mutex::default(),
             wanted: Mutex::default(),
-            sound: AtomicBool::new(false),
+            sound: Mutex::default(),
             quit: AtomicBool::new(false),
             wake: Signal::new().map_err(platform)?,
         });
@@ -89,10 +103,17 @@ impl Broadcast {
         self.want(Some(Arc::new(Share { source, config })));
     }
 
-    /// Envia também o som: o da janela compartilhada ou, com um monitor, o do
-    /// computador todo. Começa desligado e pode mudar a qualquer momento.
+    /// Envia também o som: o da janela compartilhada ou, com um monitor, o do computador
+    /// ou de [`Self::set_programs`]. Começa desligado e pode mudar a qualquer momento.
     pub fn set_sound(&self, enabled: bool) {
-        self.0.sound.store(enabled, Ordering::Release);
+        self.0.sound.lock().unwrap_or_else(PoisonError::into_inner).enabled = enabled;
+        self.0.wake.set();
+    }
+
+    /// Com um monitor compartilhado, limita o som a estes programas do mixer, pelo
+    /// [`veyra_audio::Program::id`]. `None` volta ao computador todo.
+    pub fn set_programs(&self, programs: Option<Vec<String>>) {
+        self.0.sound.lock().unwrap_or_else(PoisonError::into_inner).programs = programs;
         self.0.wake.set();
     }
 
@@ -213,7 +234,8 @@ fn step(
     if running.capturer.is_closed() {
         return Ok(Step::SourceClosed);
     }
-    running.update_sound(shared.sound.load(Ordering::Acquire), members);
+    let scope = shared.sound.lock().unwrap_or_else(PoisonError::into_inner).scope(&share.source);
+    running.update_sound(scope, members);
     running.advance(members).map(|deadline| Step::Wait(Some(deadline)))
 }
 
@@ -222,7 +244,6 @@ struct Engine {
     source_size: (u32, u32),
     gpu: Gpu,
     capturer: Capturer,
-    scope: Scope,
     sound: Option<Sound>,
     main: Encoding,
     reduced: Option<Encoding>,
@@ -246,7 +267,6 @@ impl Engine {
             source_size: source.size,
             gpu,
             capturer,
-            scope: source.process().map_or(Scope::System, Scope::Process),
             sound: None,
             main,
             reduced: None,
@@ -266,11 +286,12 @@ impl Engine {
         member.place(ceiling, if room_active { Layer::Reduced } else { Layer::Main });
     }
 
-    fn update_sound(&mut self, enabled: bool, members: &mut [Member]) {
-        if !enabled {
+    fn update_sound(&mut self, scope: Option<Scope>, members: &mut [Member]) {
+        if self.sound.as_ref().map(|s| &s.scope) != scope.as_ref() {
             self.sound = None;
-        } else if self.sound.is_none() {
-            match Sound::start(self.scope) {
+        }
+        if let Some(scope) = scope.filter(|_| self.sound.is_none()) {
+            match Sound::start(scope) {
                 Ok(sound) => self.sound = Some(sound),
                 Err(error) => tracing::warn!(%error, "som desligado"),
             }

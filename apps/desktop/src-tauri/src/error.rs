@@ -43,8 +43,10 @@ macro_rules! from_error {
 
 from_error!(
     std::io::Error,
+    reqwest::Error,
     tauri::Error,
     veyra_app::AppError,
+    veyra_audio::AudioError,
     veyra_p2p::P2pError,
     veyra_session::SessionError,
     veyra_storage::StorageError

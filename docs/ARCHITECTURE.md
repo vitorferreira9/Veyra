@@ -49,6 +49,7 @@ Um encoder que não responde por 2 s é recriado.
 - **Captura:** callback do Windows; só guarda o quadro mais novo.
 - **Transmissão:** uma por sala, com ou sem tela compartilhada; ritmo, conversão e encoders. Dorme quando não há participantes, e a captura é desligada.
 - **Som, no anfitrião:** uma por sala, enquanto há som ligado e alguém assistindo. Captura, codifica e entrega às redes.
+- **Busca de programas:** uma, só quando o anfitrião escolheu programas. Lê o mixer do Windows a cada segundo.
 - **Som, em quem assiste:** uma. Decodifica e abastece a placa; fecha a placa após 3 s sem som.
 - **Rede de mídia:** uma por conexão. Dorme até chegar pacote, comando ou prazo; não faz polling.
 - **Exibição:** decodifica e apresenta.
@@ -56,7 +57,7 @@ Um encoder que não responde por 2 s é recriado.
 
 ## Aplicativo
 
-Os comandos do Tauri só traduzem chamadas para `veyra-app`. O caminho inverso são dois eventos: `room`, com tudo o que acontece na sala, e `neighbors`, com as salas da rede. `src/room.ts` transforma esses avisos no estado da tela.
+Os comandos do Tauri só traduzem chamadas para `veyra-app`. O caminho inverso são três eventos: `room`, com tudo o que acontece na sala, `neighbors`, com as salas da rede, e `update`, com o estado da atualização, que fica em `updater.rs`. `src/room.ts` transforma esses avisos no estado da tela.
 
 O vídeo é uma janela nativa filha. A página informa onde ela deve ficar com `place_video` e a esconde quando não há imagem. O Media Foundation roda em uma thread própria, porque a thread principal pertence à janela e exige outro modo de COM.
 

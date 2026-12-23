@@ -1,4 +1,4 @@
-import { AppWindow, Monitor, RefreshCw } from "lucide-react";
+import { AppWindow, Monitor, RefreshCw, SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import type { Quality, SourceItem } from "../api";
@@ -29,12 +29,17 @@ export function SourcePicker({
   onQuality,
   choose,
   cancel,
+  heard,
+  chooseSound,
   fail,
 }: {
   quality: Quality;
   onQuality: (quality: Quality) => void;
   choose: (source: SourceItem) => void;
   cancel?: () => void;
+  /** O que se ouve com uma tela inteira. */
+  heard: string;
+  chooseSound: () => void;
   fail: (error: unknown) => void;
 }) {
   const [sources, setSources] = useState<SourceItem[] | null>(null);
@@ -104,11 +109,16 @@ export function SourcePicker({
             Mostrar o cursor
           </Check>
         </div>
-        <div className="ml-2" title="Tela: todo o som do computador, inclusive chamadas. Janela: só o som daquele programa.">
+        <div className="ml-2" title={`Tela: ${heard}. Janela: só o som daquele programa.`}>
           <Check checked={quality.sound} onChange={(sound) => onQuality({ ...quality, sound })}>
             Compartilhar o som
           </Check>
         </div>
+        {quality.sound && (
+          <Button onClick={chooseSound} title={`Com uma tela inteira: ${heard}`}>
+            <SlidersHorizontal /> Escolher programas
+          </Button>
+        )}
       </div>
     </section>
   );

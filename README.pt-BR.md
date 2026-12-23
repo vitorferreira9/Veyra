@@ -37,11 +37,17 @@ mesma rede, a sala aparece sozinha na tela inicial.
 </p>
 
 - **Som:** ao mostrar uma janela, as pessoas ouvem só aquele programa. Ao mostrar uma tela, ouvem
-  tudo o que o computador toca, inclusive chamadas. Dá para desligar a qualquer momento.
+  tudo o que o computador toca, inclusive chamadas, ou só os programas que você marcar em
+  **Escolher programas**: navegador, Discord, WhatsApp e o que mais estiver no mixer de volume do
+  Windows. Dá para desligar a qualquer momento.
 - **Sala privada:** em **Criar com senha ou limite** você define senha, limite de pessoas e se a
   sala aparece na sua rede. As regras podem mudar com a sala aberta.
 - **Quantas pessoas cabem:** não há limite fixo. Cada pessoa em 1080p60 usa cerca de 10,5 Mbps do
   seu **upload**.
+
+- **Atualizações:** o Veyra baixa a versão nova sozinho e instala quando você o fecha, ou na hora se
+  você pedir. Nunca com uma sala aberta. Dá para desligar em **Ajustes**. A versão 0.1.0 ainda não
+  faz isso: baixe a próxima à mão uma última vez.
 
 ## Limitações
 
@@ -49,7 +55,8 @@ mesma rede, a sala aparece sozinha na tela inicial.
   com CGNAT. Não há servidor reserva, e o Veyra avisa quando isso acontece.
 - **P2P mostra o IP** de cada um aos outros da sala. O convite contém o do anfitrião: envie só a
   quem vai assistir.
-- Ainda não há microfone, chat nem atualização automática.
+- Ainda não há microfone nem chat.
+- Um programa aberto por outro conta como parte dele: marcar a Steam inclui os jogos que ela abriu.
 - Não testado em Windows 10, placas NVIDIA ou Intel, acima de 1080p nem em sessões longas.
 
 ## Documentos

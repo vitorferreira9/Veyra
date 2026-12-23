@@ -97,3 +97,17 @@ Quem entra envia uma prova lenta de calcular, ligada à chave do anfitrião e à
 - **PAKE (SPAKE2, OPAQUE):** impediria também que um anfitrião falso testasse senhas depois. Exigiria uma dependência criptográfica nova e pouco auditada. O convite já traz a chave do anfitrião, então o risco fica restrito a quem entra pela lista da rede local.
 - **Senha misturada ao convite:** esconderia até a existência da sala, mas trocar a senha invalidaria os convites, e o erro seria "sala não encontrada" em vez de "senha incorreta".
 - **Aprovação continua ligada por padrão.** Só pode ser dispensada com senha.
+
+## 17. Só os programas marcados, em vez de "tudo menos"
+
+A escolha de programas é uma lista do que se ouve. Um programa que a pessoa abrir depois fica de fora até ser marcado, então nada vaza por esquecimento. O padrão continua sendo o computador todo, que não exige nenhuma escolha.
+
+- **Lista do que silenciar:** o Windows só exclui um programa por captura, e o Veyra já ocupa essa exclusão.
+- **Custo aceito:** uma captura por programa e até 30 ms de espera para somá-las.
+
+## 18. Atualização pelas releases, sem chave própria
+
+O aplicativo consulta a API do GitHub, confere o SHA-256 e abre o mesmo instalador que as pessoas baixam. O `reqwest` já vinha com o iroh.
+
+- **Plugin de atualização do Tauri:** exige uma chave de assinatura. Ela ficaria nos segredos do GitHub Actions, na mesma conta que publica a release, e protegeria pouco além do que o HTTPS já protege. Volta a fazer sentido com a chave guardada fora do GitHub.
+- **Custo aceito:** quem invadir a conta do projeto consegue distribuir uma versão falsa.

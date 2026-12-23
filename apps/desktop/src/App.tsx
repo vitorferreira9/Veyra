@@ -2,9 +2,9 @@ import { listen } from "@tauri-apps/api/event";
 import { House, MonitorSmartphone, Settings as SettingsIcon, X } from "lucide-react";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { api, describe } from "./api";
-import type { Destination, EndReason, Neighbor, Notice, Quality, Rules } from "./api";
+import type { Destination, EndReason, Neighbor, Notice, Quality, Rules, SoundChoice, Update } from "./api";
 import { Logo } from "./components/Logo";
-import { IconButton } from "./components/ui";
+import { Button, IconButton } from "./components/ui";
 import { isLocked, reduce } from "./room";
 import { Devices } from "./views/Devices";
 import { Guest } from "./views/Guest";
@@ -31,7 +31,13 @@ export function App() {
   const [view, setView] = useState<View>("home");
   const [name, setName] = useState("");
   const [quality, setQuality] = useState<Quality | null>(null);
+  const [soundChoice, setSoundChoice] = useState<SoundChoice>({ limited: false, programs: [] });
   const [volume, setVolume] = useState(1);
+  const [version, setVersion] = useState("");
+  const [update, setUpdate] = useState<Update>({ type: "idle" });
+  const [autoUpdate, setAutoUpdate] = useState(true);
+  /** Versão que a pessoa deixou para depois. */
+  const [postponed, setPostponed] = useState<string | null>(null);
   const [neighbors, setNeighbors] = useState<Neighbor[]>([]);
   const [message, setMessage] = useState<Message | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
@@ -58,6 +64,7 @@ export function App() {
           );
         }
       }),
+      listen<Update>("update", ({ payload }) => setUpdate(payload)),
       listen<Neighbor[]>("neighbors", ({ payload }) => setNeighbors(payload)),
     ];
     api
@@ -66,6 +73,10 @@ export function App() {
         setName(startup.name);
         setQuality(startup.quality);
         setVolume(startup.volume);
+        setSoundChoice(startup.soundChoice);
+        setVersion(startup.version);
+        setUpdate(startup.update);
+        setAutoUpdate(startup.autoUpdate);
         setNeighbors(startup.neighbors);
       })
       .catch(fail);
@@ -107,15 +118,33 @@ export function App() {
     api.leaveRoom().catch(fail);
   };
 
+  const install = () => void api.installUpdate().catch(fail);
+
   const main = () => {
     if (view === "devices") return <Devices fail={fail} />;
-    if (view === "settings") return <Settings name={name} onName={setName} fail={fail} />;
+    if (view === "settings") {
+      return (
+        <Settings
+          name={name}
+          onName={setName}
+          version={version}
+          update={update}
+          autoUpdate={autoUpdate}
+          onAutoUpdate={setAutoUpdate}
+          inRoom={room !== null}
+          install={install}
+          fail={fail}
+        />
+      );
+    }
     if (room?.role === "host" && quality) {
       return (
         <Host
           room={room}
           quality={quality}
           onQuality={setQuality}
+          soundChoice={soundChoice}
+          onSoundChoice={setSoundChoice}
           dispatch={dispatch}
           leave={leave}
           inform={inform}
@@ -189,6 +218,17 @@ export function App() {
           >
             <p className="min-w-0 flex-1 select-text">{message.text}</p>
             <IconButton label="Fechar aviso" onClick={() => setMessage(null)}>
+              <X />
+            </IconButton>
+          </div>
+        )}
+        {update.type === "ready" && !room && view === "home" && postponed !== update.version && (
+          <div role="status" className="flex shrink-0 items-center gap-3 border-b border-line bg-raised py-1.5 pr-2 pl-5">
+            <p className="min-w-0 flex-1">O Veyra {update.version} está pronto. Atualizar leva alguns segundos.</p>
+            <Button tone="primary" onClick={install}>
+              Atualizar agora
+            </Button>
+            <IconButton label="Deixar para depois" onClick={() => setPostponed(update.version)}>
               <X />
             </IconButton>
           </div>

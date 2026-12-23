@@ -4,6 +4,7 @@ pub mod code;
 pub mod congestion;
 pub mod layers;
 pub mod metrics;
+pub mod mix;
 pub mod pacing;
 pub mod playout;
 pub mod quality;

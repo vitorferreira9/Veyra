@@ -202,6 +202,10 @@ fn probe() -> Result<()> {
     for window in Source::windows() {
         println!("  {}x{}  {}", window.size.0, window.size.1, window.name);
     }
+    println!("Programas no mixer de volume:");
+    for program in veyra_audio::programs()? {
+        println!("  {} ({}){}", program.name, program.id, if program.playing { ", tocando" } else { "" });
+    }
     Ok(())
 }
 
