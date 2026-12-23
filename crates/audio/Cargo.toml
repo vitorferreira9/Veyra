@@ -1,0 +1,26 @@
+[package]
+name = "veyra-audio"
+description = "Som do computador ou de um programa: captura, Opus e reprodução."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+unsafe-libopus.workspace = true
+veyra-core.workspace = true
+veyra-platform.workspace = true
+windows-core.workspace = true
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Media_Audio",
+    "Win32_Security",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Variant",
+] }
+
+[lints]
+workspace = true

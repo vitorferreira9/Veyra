@@ -1,0 +1,80 @@
+name: Release
+
+# Builds and publishes the Windows installer of a release. Release Please calls it after
+# merging its release pull request (see release-please.yml); pushing a tag such as
+# v1.2.3 (or v1.2.3-1 for a pre-release) by hand does the same.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_call:
+    inputs:
+      tag:
+        description: Tag to build, such as v1.2.3
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release:
+    name: Build installer and publish
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Read version from tag
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          VERSION="${TAG#v}"
+          CRATE=$(cargo metadata --no-deps --format-version 1 --locked | jq -r '.packages[] | select(.name == "veyra-desktop") | .version' | tr -d '\r')
+          if [ "$VERSION" != "$CRATE" ]; then
+            echo "::error::The tag says $VERSION and Cargo.toml says $CRATE."
+            exit 1
+          fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Build installer
+        shell: pwsh
+        run: ./scripts/build-app.ps1 -Installer
+
+      - name: Prepare assets
+        run: |
+          mkdir assets-release
+          FILE="Veyra-$VERSION-x64-setup.exe"
+          cp "target/release/bundle/nsis/Veyra_${VERSION}_x64-setup.exe" "assets-release/$FILE"
+          (cd assets-release && sha256sum "$FILE" | tr -d '*' > "$FILE.sha256")
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Release Please has already created the release with its changelog: attach the
+          # installer. A tag pushed by hand has none yet: its notes come from CHANGELOG.md.
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" assets-release/* --clobber
+          else
+            awk -v v="$VERSION" '/^## /{on = index($0, "[" v "]") > 0; next} on' CHANGELOG.md > notes.md
+            FLAGS=(--title "Veyra $VERSION" --notes-file notes.md --verify-tag)
+            [[ "$VERSION" == *-* ]] && FLAGS+=(--prerelease)
+            gh release create "$TAG" assets-release/* "${FLAGS[@]}"
+          fi

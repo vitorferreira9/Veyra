@@ -1,0 +1,26 @@
+[package]
+name = "veyra-p2p"
+description = "Identidade, descoberta e sinalização autenticada entre dispositivos."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+iroh.workspace = true
+iroh-mdns-address-lookup.workspace = true
+mainline.workspace = true
+n0-future.workspace = true
+rand.workspace = true
+ring.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+socket2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+veyra-core.workspace = true
+windows = { workspace = true, features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,34 @@
+[package]
+name = "veyra-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "Veyra"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+base64.workspace = true
+n0-future.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+veyra-app.workspace = true
+veyra-core.workspace = true
+veyra-p2p.workspace = true
+veyra-session.workspace = true
+veyra-storage.workspace = true
+veyra-transport.workspace = true
+veyra-video.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,15 @@
+/target
+node_modules/
+dist/
+*.log
+apps/desktop/src-tauri/gen/
+
+# Test output. It holds throwaway device keys.
+/reports/
+*.key
+*.db
+
+# Original artwork. The repository uses docs/logo.svg.
+/logo.png
+/logo_with_name.png
+/Logotipo*.png

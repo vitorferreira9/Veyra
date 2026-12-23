@@ -1,0 +1,22 @@
+[package]
+name = "veyra-transport"
+description = "Sessão WebRTC ponto a ponto sobre str0m, STUN e convites."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+if-addrs.workspace = true
+rand.workspace = true
+serde.workspace = true
+socket2.workspace = true
+str0m.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+veyra-core.workspace = true
+veyra-platform.workspace = true
+windows = { workspace = true, features = ["Win32_Foundation", "Win32_Networking_WinSock"] }
+
+[lints]
+workspace = true

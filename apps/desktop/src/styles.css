@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+@theme {
+  --color-*: initial;
+  --color-graphite: #1b1e20;
+  --color-sunken: #131517;
+  --color-raised: #25292c;
+  --color-line: #363c40;
+  --color-text: #eceff0;
+  --color-muted: #a1a9ad;
+  --color-leaf: #6be545;
+  --color-pine: #1fa56b;
+  --color-lime: #a4fb37;
+  --color-ink: #0c1f12;
+  --color-danger: #ff7a6b;
+  --color-warning: #f2c14e;
+  --font-sans: "Archivo Variable", "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  html {
+    color-scheme: dark;
+    scrollbar-color: var(--color-line) transparent;
+  }
+  body {
+    background: var(--color-graphite);
+    color: var(--color-text);
+    font-size: 14px;
+    line-height: 1.45;
+    overflow: hidden;
+    user-select: none;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-pine);
+  }
+}
+
+/* Largura expandida, como as letras do logotipo. */
+@utility wide {
+  font-stretch: 122%;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+/* As duas metades do V. O corte tem a inclinação do logotipo. */
+.half-create {
+  clip-path: polygon(0 0, 58% 0, 42% 100%, 0 100%);
+  background: linear-gradient(35deg, var(--color-pine), var(--color-leaf) 48%, var(--color-lime));
+}
+.half-create:hover .cut-arrow {
+  transform: translateX(6px);
+}
+.half-create:focus-visible {
+  outline-color: var(--color-ink);
+  outline-offset: -8px;
+}
+.half-join {
+  clip-path: polygon(calc(58% + 10px) 0, 100% 0, 100% 100%, calc(42% + 10px) 100%);
+}
+.cut-arrow {
+  transition: transform 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

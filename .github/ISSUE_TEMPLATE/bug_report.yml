@@ -1,0 +1,44 @@
+name: Bug report
+description: Something in Veyra does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Never paste an invite.** It contains the host's IP addresses."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: Where are the two computers?
+      options:
+        - Same network
+        - Different networks
+        - Same computer
+        - Not about the connection
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Veyra version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version and GPU, on both sides
+      placeholder: "Windows 11 24H2, RX 7600 / Windows 10 22H2, GTX 1650"
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else
+      description: "Useful for connection problems: the text under the room name, such as \"Seu roteador pode impedir algumas pessoas de entrar\", and whether one side uses mobile data."

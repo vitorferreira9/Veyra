@@ -1,0 +1,21 @@
+[package]
+name = "veyra-app"
+description = "Casos de uso: hospedar e assistir a uma sala. Usado pela CLI e pelo aplicativo."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+veyra-core.workspace = true
+veyra-p2p.workspace = true
+veyra-session.workspace = true
+veyra-storage.workspace = true
+veyra-transport.workspace = true
+veyra-video.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,20 @@
+[package]
+name = "veyra-session"
+description = "Liga vídeo e transporte: os laços de quem compartilha e de quem assiste."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+veyra-audio.workspace = true
+veyra-core.workspace = true
+veyra-platform.workspace = true
+veyra-transport.workspace = true
+veyra-video.workspace = true
+
+[lints]
+workspace = true

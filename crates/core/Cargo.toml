@@ -1,0 +1,17 @@
+[package]
+name = "veyra-core"
+description = "Domínio puro: qualidade, adaptação, métricas e regras de sala. Sem I/O nem dependência de plataforma."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64.workspace = true
+miniz_oxide.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true
