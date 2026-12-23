@@ -17,12 +17,12 @@
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/watching.png" alt="Watching a shared window at 62 FPS with 11 ms of delay" width="860" />
+  <img src="docs/screenshots/watching.png" alt="Watching a shared window at 62 FPS with 11 ms of delay" width="100%" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/home.png" alt="Home: create a room, or join with an invite" width="284" />
-  <img src="docs/screenshots/picker.png" alt="Picking a window to share while someone asks to come in" width="284" />
-  <img src="docs/screenshots/host.png" alt="Sharing a window with three people" width="284" />
+  <img src="docs/screenshots/home.png" alt="Home: create a room, or join with an invite" width="32%" />
+  <img src="docs/screenshots/picker.png" alt="Picking a window to share while someone asks to come in" width="32%" />
+  <img src="docs/screenshots/host.png" alt="Sharing a window with three people" width="32%" />
 </p>
 
 ## About
@@ -70,8 +70,8 @@ There is no sign-up, no media server and no relay, and Veyra never touches your 
   while the room is open.
 
 <p align="center">
-  <img src="docs/screenshots/rules.png" alt="Room rules: password, limit of people and visibility" width="420" />
-  <img src="docs/screenshots/password.png" alt="Room asking for its password" width="420" />
+  <img src="docs/screenshots/rules.png" alt="Room rules: password, limit of people and visibility" width="49%" />
+  <img src="docs/screenshots/password.png" alt="Room asking for its password" width="49%" />
 </p>
 
 ## Download

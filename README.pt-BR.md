@@ -11,7 +11,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/watching.png" alt="Assistindo a uma janela a 62 FPS com 11 ms de atraso" width="860" />
+  <img src="docs/screenshots/watching.png" alt="Assistindo a uma janela a 62 FPS com 11 ms de atraso" width="100%" />
 </p>
 
 > [!IMPORTANT]
@@ -31,9 +31,9 @@ Quem assiste também precisa do Veyra: cola o convite, clica em **Entrar** e esp
 mesma rede, a sala aparece sozinha na tela inicial.
 
 <p align="center">
-  <img src="docs/screenshots/home.png" alt="Início: criar sala ou entrar com convite" width="284" />
-  <img src="docs/screenshots/picker.png" alt="Escolhendo a janela enquanto alguém pede para entrar" width="284" />
-  <img src="docs/screenshots/host.png" alt="Compartilhando uma janela com três pessoas" width="284" />
+  <img src="docs/screenshots/home.png" alt="Início: criar sala ou entrar com convite" width="32%" />
+  <img src="docs/screenshots/picker.png" alt="Escolhendo a janela enquanto alguém pede para entrar" width="32%" />
+  <img src="docs/screenshots/host.png" alt="Compartilhando uma janela com três pessoas" width="32%" />
 </p>
 
 - **Som:** ao mostrar uma janela, as pessoas ouvem só aquele programa. Ao mostrar uma tela, ouvem
