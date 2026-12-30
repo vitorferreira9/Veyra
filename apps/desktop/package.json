@@ -15,12 +15,12 @@
     "@vitejs/plugin-react": "^6.4.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.6"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
-    "@tauri-apps/api": "~2.12",
-    "lucide-react": "^1.95.0",
+    "@tauri-apps/api": "~2.13",
+    "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }
